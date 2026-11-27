@@ -1,0 +1,46 @@
+migration sha256 before: ab65d31e1a3a43f15d54d8b8d0272078168d798cc6f4f758c0e4c586933e664a
+=== PHASE A: 原迁移全量 pytest ===
+...................                                                      [100%]
+19 passed in 116.76s (0:01:56)
+PHASE A exit=0
+=== PHASE B: 变异迁移（删输单原因 CHECK 约束）跑 test_ac2_lost_reason.py ===
+F...F                                                                    [100%]
+=================================== FAILURES ===================================
+______________________ test_lost_without_reason_rejected _______________________
+
+session = <sqlalchemy.orm.session.Session object at 0x70529111a3f0>
+company = <src.models.CrmCompany object at 0x70528f2221e0>
+
+    def test_lost_without_reason_rejected(session, company):
+        row = make_opportunity(company.id, stage="lost", lost_reason=None)
+        session.add(row)
+>       with pytest.raises(IntegrityError):
+E       Failed: DID NOT RAISE IntegrityError
+
+tests/test_ac2_lost_reason.py:19: Failed
+_________________ test_update_to_lost_without_reason_rejected __________________
+
+session = <sqlalchemy.orm.session.Session object at 0x70528eef3440>
+company = <src.models.CrmCompany object at 0x70528ef72810>
+
+    def test_update_to_lost_without_reason_rejected(session, company):
+        row = make_opportunity(company.id, stage="proposal", lost_reason=None)
+        session.add(row)
+        session.commit()
+        row.stage = "lost"
+>       with pytest.raises(IntegrityError):
+E       Failed: DID NOT RAISE IntegrityError
+
+tests/test_ac2_lost_reason.py:55: Failed
+=========================== short test summary info ============================
+FAILED tests/test_ac2_lost_reason.py::test_lost_without_reason_rejected - Fai...
+FAILED tests/test_ac2_lost_reason.py::test_update_to_lost_without_reason_rejected
+2 failed, 3 passed in 26.16s
+PHASE B exit=1
+migration sha256 after: ab65d31e1a3a43f15d54d8b8d0272078168d798cc6f4f758c0e4c586933e664a
+migration unchanged: True
+=== PHASE C: 恢复原迁移，全量 pytest ===
+...................                                                      [100%]
+19 passed in 113.18s (0:01:53)
+PHASE C exit=0
+MUTATION CHECK: PASS
